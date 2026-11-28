@@ -208,6 +208,7 @@ same name overrides the file.
 
 ```
 morph.py            the whole tool (single file)
+LICENSE             MIT
 install.sh          venv + symlinks + default config; re-runnable
 requirements.txt    Python libraries
 extras/i3.conf      hotkeys + floating window rule
@@ -229,3 +230,7 @@ extras/config.example   all settings, commented
 - **Excel merging** isn't supported. Convert to CSV and merge those.
 - rofi 2.0 occasionally segfaults. morph reopens the menu once with the same list
   when that happens.
+
+## License
+
+[MIT](LICENSE) © 2026 Anshul Singh Chauhan
