@@ -15,6 +15,11 @@ Super+v   convert whatever is on the clipboard             (file, image, rich te
 Super+x   the same in a floating kitty window with live image previews (fzf)
 ```
 
+<p align="center">
+  <img src="docs/preview-pdf.png" width="49%" alt="fzf picker previewing the first page of a PDF">
+  <img src="docs/preview-video.png" width="49%" alt="fzf picker previewing a video frame with codec info">
+</p>
+
 ---
 
 ## What it can do
@@ -92,7 +97,7 @@ Type to fuzzy-filter, or type a path.
 ## Clipboard
 
 - **In:** copy a file in your file manager, an image in the browser, rich text or a
-  plain path, then press `Super+v`. Images and text land in `~/clear_space/morph/`.
+  plain path, then press `Super+v`. Results are saved in `MORPH_CLIP_DIR` (default `~/Downloads/morph/`).
 - **Out:** **every result is copied to the clipboard** as a file (paste into a file
   manager, chat or upload dialog) and, for single images, also as image data (paste
   straight into an editor or browser). Set `MORPH_CLIP_RESULT=0` to turn this off.
@@ -166,9 +171,9 @@ sudo pacman -S --needed rofi fzf fd zoxide xclip libnotify imagemagick poppler \
 Then:
 
 ```sh
-git clone https://github.com/Anshul-exe/Morph.git ~/clear_space/codeLore/Morph
-cd ~/clear_space/codeLore/Morph
-./install.sh                                         # venv + `morph` + ~/.scripts/morph.py
+git clone https://github.com/Anshul-exe/Morph.git
+cd Morph
+./install.sh                                         # venv + ~/.local/bin/morph + default config
 cat extras/i3.conf >> ~/.config/i3/config && i3-msg reload
 morph selftest
 ```
@@ -178,13 +183,22 @@ of about 490 MB. Most of that is PyMuPDF and OpenCV, which the PDF→Word conver
 needs. **Keep it**: morph uses it every time it runs. `morph.py` re-executes itself
 inside that venv automatically, so you never activate anything.
 
+The i3 snippet binds the keys to `~/.local/bin/morph`. With another window manager,
+bind the same three commands (`morph --gui`, `morph clip --gui`, `morph --tui`) and
+make windows of class `morph-tui` float.
+
 ## Configuration
+
+Settings are read from `~/.config/morph/config` as `KEY=value` lines (see
+[`extras/config.example`](extras/config.example)). An environment variable with the
+same name overrides the file.
 
 | Variable | Default | |
 |---|---|---|
-| `MORPH_CLIP_DIR` | `~/clear_space/morph` | where clipboard inputs' results are saved |
+| `MORPH_CLIP_DIR` | `~/Downloads/morph` | where results of clipboard conversions are saved |
+| `MORPH_ROFI_THEME` | your rofi config | `.rasi` theme for morph's menus |
 | `MORPH_CLIP_RESULT` | `1` | copy every result to the clipboard |
-| `MORPH_TERMINAL` | `kitty --class morph-tui --title morph` | terminal for `--tui` |
+| `MORPH_TERMINAL` | kitty → alacritty → xterm | terminal for `--tui` (window class `morph-tui`) |
 | `MORPH_PREVIEW_IMAGE` | `auto` | chafa format outside kitty: `sixel`, `symbols`, … |
 | `MORPH_DPI` | `300` | PDF → image resolution |
 | `MORPH_JPG_QUALITY` | `95` | JPG quality |
@@ -194,13 +208,15 @@ inside that venv automatically, so you never activate anything.
 
 ```
 morph.py            the whole tool (single file)
-install.sh          venv + symlinks; re-runnable
+install.sh          venv + symlinks + default config; re-runnable
 requirements.txt    Python libraries
 extras/i3.conf      hotkeys + floating window rule
+extras/config.example   all settings, commented
 
+~/.config/morph/config  your settings
 ~/.local/share/morph/   venv, frecency history, LibreOffice profile
 ~/.cache/morph/         clipboard inputs (7-day cleanup), preview thumbnails
-~/clear_space/morph/    results of clipboard conversions
+~/Downloads/morph/      results of clipboard conversions (MORPH_CLIP_DIR)
 ```
 
 ## Limitations

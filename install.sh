@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install morph: Python venv + `morph` command + ~/.scripts link. Safe to re-run.
+# Install morph: Python venv + `morph` command + default config. Safe to re-run.
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -21,10 +21,20 @@ else
 fi
 
 chmod +x "$here/morph.py"
-mkdir -p "$HOME/.local/bin" "$HOME/.scripts"
-ln -sfn "$here/morph.py" "$HOME/.scripts/morph.py"
-ln -sfn "$HOME/.scripts/morph.py" "$HOME/.local/bin/morph"
-echo "→ linked ~/.scripts/morph.py and ~/.local/bin/morph"
+mkdir -p "$HOME/.local/bin"
+ln -sfn "$here/morph.py" "$HOME/.local/bin/morph"
+echo "→ linked ~/.local/bin/morph"
+if [ -d "$HOME/.scripts" ]; then          # personal-scripts folder, if you keep one
+    ln -sfn "$here/morph.py" "$HOME/.scripts/morph.py"
+    echo "→ linked ~/.scripts/morph.py"
+fi
+
+conf="${XDG_CONFIG_HOME:-$HOME/.config}/morph/config"
+if [ ! -e "$conf" ]; then
+    mkdir -p "$(dirname "$conf")"
+    cp "$here/extras/config.example" "$conf"
+    echo "→ wrote default settings to $conf"
+fi
 
 missing=()
 for c in rofi fzf fd zoxide xclip notify-send magick pdftocairo pdfinfo soffice pandoc tectonic gs \
@@ -36,6 +46,6 @@ if [ ${#missing[@]} -gt 0 ]; then
     echo "⚠ missing tools (some features will be unavailable): ${missing[*]}"
 fi
 
-grep -q "morph.py" "$HOME/.config/i3/config" 2>/dev/null \
+grep -q "morph" "$HOME/.config/i3/config" 2>/dev/null \
     || echo "→ add the hotkeys: cat $here/extras/i3.conf >> ~/.config/i3/config && i3-msg reload"
 echo "✓ done. Verify with:  morph selftest"

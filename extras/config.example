@@ -1,0 +1,21 @@
+# morph settings: KEY=value, ~ is expanded. Real environment variables override these.
+# Lives at ~/.config/morph/config
+
+# where results of clipboard conversions are saved
+MORPH_CLIP_DIR=~/Downloads/morph
+
+# copy every result to the clipboard (1/0)
+MORPH_CLIP_RESULT=1
+
+# rofi theme for the menus (empty = your normal rofi config)
+#MORPH_ROFI_THEME=~/.config/rofi/mytheme.rasi
+
+# terminal for --tui / Super+x (default: kitty, then alacritty, then xterm)
+#MORPH_TERMINAL=kitty --class morph-tui --title morph
+
+# image previews outside kitty: auto | sixel | symbols
+#MORPH_PREVIEW_IMAGE=auto
+
+#MORPH_DPI=300
+#MORPH_JPG_QUALITY=95
+#MORPH_OCR_LANG=eng

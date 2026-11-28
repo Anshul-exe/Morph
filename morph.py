@@ -31,7 +31,8 @@ CLI
   morph selftest --ui            live rofi keybinding check (drives rofi with xdotool)
   flags: --gui (rofi)  --fzf  --tui (floating terminal)  -o DIR/FILE
 
-Env: MORPH_CLIP_DIR (default ~/clear_space/morph)  MORPH_DPI (300)
+Settings: env vars or KEY=value lines in ~/.config/morph/config (env wins)
+     MORPH_CLIP_DIR (~/Downloads/morph)  MORPH_ROFI_THEME  MORPH_DPI (300)
      MORPH_JPG_QUALITY (95)  MORPH_OCR_LANG (eng)  MORPH_TERMINAL (kitty)
      MORPH_CLIP_RESULT (1; 0 = don't copy results)  MORPH_PREVIEW_IMAGE (auto|sixel|symbols)
 """
@@ -79,11 +80,31 @@ SCRIPT = Path(os.path.abspath(__file__))
 DATA = HOME / ".local/share/morph"
 CACHE = HOME / ".cache/morph"
 CLIP_IN = CACHE / "clip"
-CLIP_OUT = Path(os.environ.get("MORPH_CLIP_DIR", HOME / "clear_space/morph"))
+
+
+def _load_config():
+    """KEY=value lines (MORPH_* only) from ~/.config/morph/config; real env vars win."""
+    f = Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config") / "morph/config"
+    try:
+        lines = f.read_text().splitlines()
+    except OSError:
+        return
+    for line in lines:
+        k, sep, v = line.strip().partition("=")
+        k = k.strip().removeprefix("export ").strip()
+        if sep and k.startswith("MORPH_") and not line.lstrip().startswith("#"):
+            os.environ.setdefault(k, os.path.expanduser(v.strip().strip("\"'")))
+
+
+_load_config()
+CLIP_OUT = Path(os.path.expanduser(os.environ.get("MORPH_CLIP_DIR", "~/Downloads/morph")))
 HIST = Path(os.environ.get("MORPH_HIST", DATA / "history.json"))
 LO_PROFILE = DATA / "lo-profile"
-ROFI_THEME = HOME / ".config/rofi/rofidmenu.rasi"
-TERMINAL = os.environ.get("MORPH_TERMINAL", "kitty --class morph-tui --title morph")
+ROFI_THEME = Path(os.path.expanduser(os.environ["MORPH_ROFI_THEME"])) if os.environ.get("MORPH_ROFI_THEME") else None
+TERMINAL = os.environ.get("MORPH_TERMINAL") or next(
+    (t for t in ("kitty --class morph-tui --title morph",          # kitty first: real image previews
+                 "alacritty --class morph-tui,morph-tui --title morph -e",
+                 "xterm -class morph-tui -T morph -e") if shutil.which(t.split()[0])), "xterm -e")
 CLIP_RESULT = os.environ.get("MORPH_CLIP_RESULT", "1") != "0"   # copy every result to the clipboard
 DPI = int(os.environ.get("MORPH_DPI", 300))
 JPG_Q = int(os.environ.get("MORPH_JPG_QUALITY", 95))
@@ -1928,7 +1949,7 @@ class RofiUI:
 
     def _base(self, prompt, lines):
         cmd = ["rofi", "-dmenu", "-i", "-p", prompt]
-        if ROFI_THEME.exists():
+        if ROFI_THEME and ROFI_THEME.exists():
             cmd += ["-theme", str(ROFI_THEME)]
         cmd += ["-theme-str", f"window {{width: 62%;}} listview {{columns: 1; lines: {lines};}} "
                               f"element-icon {{size: 1.4em;}}"]
