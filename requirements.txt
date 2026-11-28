@@ -1,0 +1,11 @@
+# Python libraries for morph (installed into ~/.local/share/morph/venv by install.sh)
+img2pdf==0.6.3          # lossless image -> PDF (embeds the original JPEG/PNG bytes)
+pikepdf==10.18.3        # page tools, merge, encryption, repair
+pdf2docx==0.5.13        # PDF -> DOCX reconstruction (pulls PyMuPDF + OpenCV)
+pymupdf==2.2
+python-docx==1.2.0      # DOCX merge + test fixtures
+docxcompose==2.2.0      # DOCX merge keeping styles
+openpyxl==3.1.5         # spreadsheet text checks
+markdown==3.11.4        # Markdown -> styled HTML
+pillow-heif==1.9.0      # HEIC/AVIF helpers
+vtracer==0.6.15         # raster -> real vector SVG tracing
